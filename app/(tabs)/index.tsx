@@ -1,13 +1,34 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View, Button } from 'react-native';
 
 import { HelloWave } from '@/components/hello-wave';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
+import { useEffect } from 'react';
+import { initializeDatabase } from '@/db/sqlite/database';
+import { useAccountStore } from '@/store/useAccountStore';
+import { useTransactionStore } from '@/store/useTransactionStore';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Link } from 'expo-router';
+import { BalanceCard } from '@/components/ui/balance-card';
+import { TransactionItem } from '@/components/ui/transaction-item';
+import { ExpandableFAB } from '@/components/ui/expandable-fab';
+import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
+  const loadAccounts = useAccountStore((s) => s.loadAccounts);
+  const accounts = useAccountStore((s) => s.accounts);
+  const loadTransactions = useTransactionStore((s) => s.loadTransactions);
+  const transactions = useTransactionStore((s) => s.transactions);
+
+  useEffect(() => {
+    initializeDatabase()
+      .then(() => {
+        loadAccounts();
+        loadTransactions();
+      })
+      .catch((err) => console.error('DB init failed', err));
+  }, [loadAccounts, loadTransactions]);
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
@@ -21,6 +42,41 @@ export default function HomeScreen() {
         <ThemedText type="title">Welcome!</ThemedText>
         <HelloWave />
       </ThemedView>
+
+      <ThemedView>
+        {/* Balance card */}
+        <BalanceCard
+          total={useAccountStore.getState().totalBalance()}
+          income={useTransactionStore.getState().totalIncome()}
+          expense={useTransactionStore.getState().totalExpense()}
+          onPress={() => require('expo-router').useRouter().push('/(modals)/add-transaction')}
+        />
+      </ThemedView>
+
+      {/* Tailwind demo (web + native via NativeWind) */}
+      <View className="bg-pink-400 p-3 rounded">
+        <ThemedText type="defaultSemiBold" className="text-white">
+          Tailwind demo
+        </ThemedText>
+      </View>
+
+      <ThemedView style={{ marginTop: 12 }}>
+        <ThemedText type="subtitle">Recent Transactions</ThemedText>
+        {transactions.slice(0, 5).map((t) => (
+          <TransactionItem key={t.id} item={t} />
+        ))}
+      </ThemedView>
+
+      <ExpandableFAB
+        onAddTransaction={() => {
+          const router = useRouter();
+          router.push('/(modals)/add-transaction' as any);
+        }}
+        onAddAccount={() => {
+          const router = useRouter();
+          router.push('/(modals)/add-account' as any);
+        }}
+      />
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>

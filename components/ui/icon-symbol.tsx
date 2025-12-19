@@ -18,6 +18,9 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'chart.bar': 'insert-chart',
+  'wallet.pass': 'account-balance-wallet',
+  'person.crop.circle': 'person',
 } as IconMapping;
 
 /**

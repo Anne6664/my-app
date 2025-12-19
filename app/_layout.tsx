@@ -2,6 +2,12 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
+import { Platform } from 'react-native';
+
+// Load Tailwind CSS only on web
+if (Platform.OS === 'web') {
+  require('../styles/tailwind.css');
+}
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
